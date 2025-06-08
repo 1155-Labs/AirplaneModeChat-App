@@ -8,15 +8,54 @@ const sendButton = document.getElementById('sendButton');
 const chatHeader = document.getElementById('chatHeader');
 const emojiButton = document.getElementById('emojiButton');
 const emojiPicker = document.getElementById('emojiPicker');
+const menuToggle = document.getElementById('menuToggle');
+const sidebar = document.getElementById('sidebar');
+const darkModeToggle = document.getElementById('darkModeToggle');
 
+// Dark mode handling
+function setTheme(isDark) {
+    document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    localStorage.setItem('darkMode', isDark);
+}
+
+// Load saved theme preference
+const savedTheme = localStorage.getItem('darkMode');
+if (savedTheme !== null) {
+    const isDark = savedTheme === 'true';
+    darkModeToggle.checked = isDark;
+    setTheme(isDark);
+}
+
+darkModeToggle.addEventListener('change', (e) => {
+    setTheme(e.target.checked);
+});
+
+// Sidebar handling
+menuToggle.addEventListener('click', () => {
+    sidebar.classList.toggle('active');
+});
+
+// Close sidebar when clicking outside
+document.addEventListener('click', (e) => {
+    if (!sidebar.contains(e.target) && 
+        !menuToggle.contains(e.target) && 
+        sidebar.classList.contains('active')) {
+        sidebar.classList.remove('active');
+    }
+});
+
+// Socket events
 socket.on('devices-update', (devices) => {
     devicesList.innerHTML = '';
     devices.forEach(device => {
-        if (device.id !== socket.id) {
+        if (device.id !== socket.id) {  // Only show other devices
             const deviceElement = document.createElement('div');
             deviceElement.className = 'device-item';
             deviceElement.textContent = device.name;
-            deviceElement.onclick = () => startChat(device);
+            deviceElement.onclick = () => {
+                startChat(device);
+                sidebar.classList.remove('active'); // Close sidebar after selection
+            };
             devicesList.appendChild(deviceElement);
         }
     });
@@ -43,11 +82,6 @@ function appendMessage(message, sent) {
     messageArea.scrollTop = messageArea.scrollHeight;
 }
 
-sendButton.onclick = sendMessage;
-messageInput.onkeypress = (e) => {
-    if (e.key === 'Enter') sendMessage();
-};
-
 function sendMessage() {
     if (!currentChat || !messageInput.value.trim()) return;
     
@@ -62,7 +96,13 @@ function sendMessage() {
     messageInput.focus();
 }
 
-emojiButton.onclick = () => {
+sendButton.onclick = sendMessage;
+messageInput.onkeypress = (e) => {
+    if (e.key === 'Enter') sendMessage();
+};
+
+emojiButton.onclick = (e) => {
+    e.stopPropagation();
     emojiPicker.style.display = emojiPicker.style.display === 'none' ? 'block' : 'none';
 };
 
@@ -80,3 +120,10 @@ document.addEventListener('click', (e) => {
         emojiPicker.style.display = 'none';
     }
 });
+
+// Prevent zoom on mobile devices
+document.addEventListener('touchmove', function(event) {
+    if (event.scale !== 1) {
+        event.preventDefault();
+    }
+}, { passive: false });

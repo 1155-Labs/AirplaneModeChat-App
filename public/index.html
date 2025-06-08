@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Local Network Chat</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="https://unpkg.com/emoji-picker-element" type="module"></script>
+</head>
+<body>
+    <div class="container">
+        <div class="devices-panel">
+            <h2>Available Devices</h2>
+            <div id="devicesList"></div>
+        </div>
+        
+        <div class="chat-panel" id="chatPanel">
+            <div id="chatHeader">Select a device to start chatting</div>
+            <div id="messageArea"></div>
+            <div class="input-area">
+                <button id="emojiButton">😊</button>
+                <input type="text" id="messageInput" placeholder="Type your message...">
+                <button id="sendButton">Send</button>
+            </div>
+            <div id="emojiPicker" class="emoji-picker-container">
+                <emoji-picker></emoji-picker>
+            </div>
+        </div>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>

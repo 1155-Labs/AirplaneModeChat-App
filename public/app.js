@@ -1,5 +1,76 @@
+// Add these functions at the beginning of app.js
+function getDeviceInfo() {
+    const userAgent = navigator.userAgent;
+    let deviceType = 'Unknown';
+    let deviceName = '';
+
+    // Detect device type
+    if (/iPhone|iPad|iPod/.test(userAgent)) {
+        deviceType = 'iOS';
+        deviceName = 'iOS Device';
+    } else if (/Android/.test(userAgent)) {
+        deviceType = 'Android';
+        deviceName = 'Android Device';
+    } else if (/Windows/.test(userAgent)) {
+        deviceType = 'Windows';
+        deviceName = 'Windows PC';
+    } else if (/Mac/.test(userAgent)) {
+        deviceType = 'Mac';
+        deviceName = 'Mac Device';
+    }
+
+    // Generate a random user identifier
+    const userId = Math.random().toString(36).substr(2, 6).toUpperCase();
+    
+    return {
+        name: `${deviceType}-${userId}`,
+        deviceType: deviceType
+    };
+}
+
 const socket = io();
 let currentChat = null;
+
+// Register device when connecting
+socket.on('connect', () => {
+    socket.emit('register-device', getDeviceInfo());
+});
+
+// Send heartbeat every 30 seconds
+setInterval(() => {
+    socket.emit('heartbeat');
+}, 30000);
+
+// Update the devices-update handler
+socket.on('devices-update', (devices) => {
+    devicesList.innerHTML = '';
+    devices.forEach(device => {
+        // Only show other active devices
+        if (device.id !== socket.id) {
+            const deviceElement = document.createElement('div');
+            deviceElement.className = 'device-item';
+            
+            // Create a more detailed device display
+            const deviceName = document.createElement('div');
+            deviceName.className = 'device-name';
+            deviceName.textContent = device.name;
+            
+            const deviceType = document.createElement('div');
+            deviceType.className = 'device-type';
+            deviceType.textContent = device.deviceType;
+            
+            deviceElement.appendChild(deviceName);
+            deviceElement.appendChild(deviceType);
+            
+            deviceElement.onclick = () => {
+                startChat(device);
+                sidebar.classList.remove('active');
+            };
+            
+            devicesList.appendChild(deviceElement);
+        }
+    });
+});
 
 const devicesList = document.getElementById('devicesList');
 const messageArea = document.getElementById('messageArea');

@@ -212,3 +212,23 @@ body {
         max-width: 90%;
     }
 }
+
+.device-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.device-name {
+    font-weight: bold;
+    font-size: 1.1rem;
+}
+
+.device-type {
+    font-size: 0.9rem;
+    color: #666;
+}
+
+[data-theme="dark"] .device-type {
+    color: #aaa;
+}
